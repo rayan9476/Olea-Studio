@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, DM_Sans } from "next/font/google";
 import { ALLOW_INDEXING, SITE, SITE_URL } from "@/lib/site";
-// @ts-expect-error Next.js handles global CSS imports at build time.
 import "./globals.css";
 
 const fraunces = Fraunces({
