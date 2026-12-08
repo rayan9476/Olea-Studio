@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "motion/react";
 import { NAV } from "@/lib/data";
+import { isPlainLeftClick, scrollToSection } from "@/lib/scroll";
 import Logo from "./Logo";
 
 export default function Navbar() {
@@ -11,7 +12,9 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
+    const lenis = (
+      window as unknown as { __lenis?: { stop: () => void; start: () => void } }
+    ).__lenis;
     if (open) lenis?.stop();
     else lenis?.start();
     return () => {
@@ -56,11 +59,13 @@ export default function Navbar() {
         }
         const visibleEntries = entries.filter((e) => e.isIntersecting);
         if (visibleEntries.length > 0) {
-          visibleEntries.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          visibleEntries.sort(
+            (a, b) => b.intersectionRatio - a.intersectionRatio,
+          );
           setActive("#" + visibleEntries[0].target.id);
         }
       },
-      { rootMargin: "-72px 0px -55% 0px", threshold: [0, 0.2, 0.5, 0.8] }
+      { rootMargin: "-72px 0px -55% 0px", threshold: [0, 0.2, 0.5, 0.8] },
     );
 
     elements.forEach((el) => io.observe(el));
@@ -71,13 +76,31 @@ export default function Navbar() {
     };
   }, []);
 
-  const handleNavClick = (href: string) => {
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (!isPlainLeftClick(e)) return;
+    e.preventDefault();
     setActive(href);
+    const wasOpen = open;
     setOpen(false);
     isClickScrollingRef.current = true;
     setTimeout(() => {
       isClickScrollingRef.current = false;
     }, 850);
+
+    if (wasOpen) {
+      document.body.style.overflow = "";
+      (
+        window as unknown as { __lenis?: { start: () => void } }
+      ).__lenis?.start();
+      requestAnimationFrame(() => {
+        scrollToSection(href);
+      });
+    } else {
+      scrollToSection(href);
+    }
   };
 
   return (
@@ -100,7 +123,7 @@ export default function Navbar() {
                 key={h}
                 href={h}
                 className={active === h ? "on" : ""}
-                onClick={() => handleNavClick(h)}
+                onClick={(e) => handleNavClick(e, h)}
               >
                 {l}
               </a>
@@ -109,7 +132,7 @@ export default function Navbar() {
               <a
                 className="btn dark"
                 href="#contact"
-                onClick={() => handleNavClick("#contact")}
+                onClick={(e) => handleNavClick(e, "#contact")}
               >
                 Start a project
               </a>
@@ -119,7 +142,7 @@ export default function Navbar() {
         <a
           className="btn dark navcta"
           href="#contact"
-          onClick={() => handleNavClick("#contact")}
+          onClick={(e) => handleNavClick(e, "#contact")}
         >
           Start a project
         </a>
