@@ -20,7 +20,7 @@ export const SITE = {
   name: "Olea",
   fullName: "Olea Studio",
   tagline: "Quiet design for bold brands.",
-  // 155 characters (within 150-160 character target)
+
   description:
     "Olea is an independent creative studio crafting enduring brand identities, calm editorial websites, and thoughtful digital experiences for ambitious teams.",
   ogDescription:
